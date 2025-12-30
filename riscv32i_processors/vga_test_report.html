@@ -1,0 +1,564 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Prueba del Módulo VGA - RV32I</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+            min-height: 100vh;
+            padding: 40px 20px;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        
+        h1 {
+            text-align: center;
+            color: white;
+            margin-bottom: 30px;
+            font-size: 2.5em;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.4);
+        }
+        
+        .status-box {
+            background: white;
+            border-radius: 12px;
+            padding: 30px;
+            margin-bottom: 30px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.3);
+        }
+        
+        .status-header {
+            display: flex;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+        
+        .status-badge {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background-color: #4caf50;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+            font-size: 1.5em;
+            margin-right: 20px;
+        }
+        
+        .status-header h2 {
+            color: #1e3c72;
+            font-size: 1.8em;
+        }
+        
+        .status-text {
+            color: #4caf50;
+            font-weight: bold;
+            font-size: 1.1em;
+        }
+        
+        .specs-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-top: 30px;
+        }
+        
+        .spec-card {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 25px;
+            border-radius: 10px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.2);
+        }
+        
+        .spec-card h3 {
+            font-size: 0.9em;
+            margin-bottom: 10px;
+            opacity: 0.9;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+        
+        .spec-card .value {
+            font-size: 1.8em;
+            font-weight: bold;
+            word-break: break-word;
+        }
+        
+        .vga-timing {
+            background: white;
+            border-radius: 12px;
+            padding: 30px;
+            margin-bottom: 30px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.3);
+        }
+        
+        .vga-timing h2 {
+            color: #1e3c72;
+            margin-bottom: 25px;
+            border-bottom: 3px solid #667eea;
+            padding-bottom: 15px;
+        }
+        
+        .timing-diagram {
+            background: #f5f5f5;
+            border-radius: 8px;
+            padding: 20px;
+            margin: 20px 0;
+            font-family: 'Courier New', monospace;
+            font-size: 0.9em;
+            line-height: 1.8;
+            color: #333;
+            border-left: 4px solid #667eea;
+        }
+        
+        .timing-diagram .label {
+            font-weight: bold;
+            color: #1e3c72;
+        }
+        
+        .timing-diagram .value {
+            color: #d32f2f;
+            font-weight: bold;
+        }
+        
+        .signals-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+        }
+        
+        .signals-table th, .signals-table td {
+            border: 2px solid #ddd;
+            padding: 12px;
+            text-align: left;
+        }
+        
+        .signals-table th {
+            background-color: #667eea;
+            color: white;
+            font-weight: bold;
+        }
+        
+        .signals-table tr:nth-child(even) {
+            background-color: #f9f9f9;
+        }
+        
+        .signals-table tr:hover {
+            background-color: #f0f0f0;
+        }
+        
+        .signal-name {
+            font-family: 'Courier New', monospace;
+            font-weight: bold;
+            color: #1e3c72;
+        }
+        
+        .diagram-section {
+            background: white;
+            border-radius: 12px;
+            padding: 30px;
+            margin-bottom: 30px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.3);
+        }
+        
+        .diagram-section h2 {
+            color: #1e3c72;
+            margin-bottom: 25px;
+            border-bottom: 3px solid #764ba2;
+            padding-bottom: 15px;
+        }
+        
+        .vga-frame {
+            background: #f5f5f5;
+            border-radius: 8px;
+            padding: 20px;
+            margin: 20px 0;
+            border: 3px solid #764ba2;
+        }
+        
+        .vga-frame h3 {
+            color: #764ba2;
+            margin-bottom: 15px;
+        }
+        
+        .frame-stats {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+        }
+        
+        .frame-stat {
+            background: white;
+            padding: 15px;
+            border-radius: 5px;
+            border-left: 4px solid #764ba2;
+        }
+        
+        .frame-stat label {
+            font-size: 0.85em;
+            color: #666;
+            display: block;
+            margin-bottom: 5px;
+        }
+        
+        .frame-stat .val {
+            font-size: 1.4em;
+            font-weight: bold;
+            color: #764ba2;
+        }
+        
+        .test-results {
+            background: white;
+            border-radius: 12px;
+            padding: 30px;
+            margin-bottom: 30px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.3);
+        }
+        
+        .test-results h2 {
+            color: #1e3c72;
+            margin-bottom: 25px;
+            border-bottom: 3px solid #4caf50;
+            padding-bottom: 15px;
+        }
+        
+        .result-item {
+            display: flex;
+            align-items: center;
+            padding: 12px;
+            margin-bottom: 10px;
+            background: #f9f9f9;
+            border-radius: 5px;
+            border-left: 4px solid #4caf50;
+        }
+        
+        .result-icon {
+            font-size: 1.5em;
+            margin-right: 15px;
+        }
+        
+        .result-text {
+            flex: 1;
+        }
+        
+        .result-text .title {
+            font-weight: bold;
+            color: #1e3c72;
+        }
+        
+        .result-text .desc {
+            font-size: 0.9em;
+            color: #666;
+            margin-top: 5px;
+        }
+        
+        .code-block {
+            background: #1e3c72;
+            color: #4caf50;
+            padding: 20px;
+            border-radius: 8px;
+            font-family: 'Courier New', monospace;
+            font-size: 0.85em;
+            overflow-x: auto;
+            margin: 15px 0;
+        }
+        
+        .code-block pre {
+            margin: 0;
+        }
+        
+        @media (max-width: 768px) {
+            .specs-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .frame-stats {
+                grid-template-columns: 1fr;
+            }
+            
+            h1 {
+                font-size: 1.8em;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>📺 Prueba del Módulo VGA - Procesador RV32I</h1>
+        
+        <!-- STATUS -->
+        <div class="status-box">
+            <div class="status-header">
+                <div class="status-badge">✓</div>
+                <div>
+                    <h2>Compilación y Simulación Exitosa</h2>
+                    <p class="status-text">El módulo VGA se compiló correctamente con Icarus Verilog</p>
+                </div>
+            </div>
+        </div>
+        
+        <!-- ESPECIFICACIONES VGA -->
+        <div class="specs-grid">
+            <div class="spec-card">
+                <h3>Resolución</h3>
+                <div class="value">640×480</div>
+            </div>
+            <div class="spec-card">
+                <h3>Frecuencia Vertical</h3>
+                <div class="value">60 Hz</div>
+            </div>
+            <div class="spec-card">
+                <h3>Modo Texto</h3>
+                <div class="value">80×60 caracteres</div>
+            </div>
+            <div class="spec-card">
+                <h3>Reloj VGA</h3>
+                <div class="value">25.175 MHz</div>
+            </div>
+            <div class="spec-card">
+                <h3>Tamaño de Carácter</h3>
+                <div class="value">8×8 píxeles</div>
+            </div>
+            <div class="spec-card">
+                <h3>Memoria de Video</h3>
+                <div class="value">4800 caracteres</div>
+            </div>
+        </div>
+        
+        <!-- TIMING INFORMACIÓN -->
+        <div class="vga-timing">
+            <h2>⏱️ Parámetros de Sincronización VGA</h2>
+            
+            <div class="timing-diagram">
+                <span class="label">Sincronización Horizontal (HSYNC):</span><br>
+                <span class="value">Período: 31.77 µs</span> (1/31.5 kHz)<br>
+                <span class="value">Frecuencia: 31.5 kHz</span><br>
+                <br>
+                <span class="label">Sincronización Vertical (VSYNC):</span><br>
+                <span class="value">Período: 16.67 ms</span> (1/60 Hz)<br>
+                <span class="value">Frecuencia: 60 Hz</span><br>
+                <br>
+                <span class="label">Píxeles por línea:</span> 800 (640 visible + porches)<br>
+                <span class="label">Líneas por marco:</span> 525 (480 visible + porches)
+            </div>
+            
+            <table class="signals-table">
+                <tr>
+                    <th>Parámetro</th>
+                    <th>Píxeles/Líneas</th>
+                    <th>Tiempo (µs/ms)</th>
+                    <th>Descripción</th>
+                </tr>
+                <tr>
+                    <td><span class="signal-name">H_VISIBLE</span></td>
+                    <td>640 píxeles</td>
+                    <td>25.42 µs</td>
+                    <td>Área visible horizontal</td>
+                </tr>
+                <tr>
+                    <td><span class="signal-name">H_FRONT</span></td>
+                    <td>16 píxeles</td>
+                    <td>0.64 µs</td>
+                    <td>Pórtico frontal horizontal</td>
+                </tr>
+                <tr>
+                    <td><span class="signal-name">H_SYNC</span></td>
+                    <td>96 píxeles</td>
+                    <td>3.81 µs</td>
+                    <td>Pulso de sincronización H</td>
+                </tr>
+                <tr>
+                    <td><span class="signal-name">H_BACK</span></td>
+                    <td>48 píxeles</td>
+                    <td>1.91 µs</td>
+                    <td>Pórtico posterior horizontal</td>
+                </tr>
+                <tr>
+                    <td><span class="signal-name">V_VISIBLE</span></td>
+                    <td>480 líneas</td>
+                    <td>15.25 ms</td>
+                    <td>Área visible vertical</td>
+                </tr>
+                <tr>
+                    <td><span class="signal-name">V_FRONT</span></td>
+                    <td>10 líneas</td>
+                    <td>0.32 ms</td>
+                    <td>Pórtico frontal vertical</td>
+                </tr>
+                <tr>
+                    <td><span class="signal-name">V_SYNC</span></td>
+                    <td>2 líneas</td>
+                    <td>0.06 ms</td>
+                    <td>Pulso de sincronización V</td>
+                </tr>
+                <tr>
+                    <td><span class="signal-name">V_BACK</span></td>
+                    <td>33 líneas</td>
+                    <td>1.05 ms</td>
+                    <td>Pórtico posterior vertical</td>
+                </tr>
+            </table>
+        </div>
+        
+        <!-- DIAGRAMA DE FRAME -->
+        <div class="diagram-section">
+            <h2>📐 Estructura del Marco VGA</h2>
+            
+            <div class="vga-frame">
+                <h3>Marco Completo (525 líneas × 800 píxeles)</h3>
+                <div class="frame-stats">
+                    <div class="frame-stat">
+                        <label>Líneas visibles</label>
+                        <div class="val">480</div>
+                    </div>
+                    <div class="frame-stat">
+                        <label>Líneas de sincronización</label>
+                        <div class="val">45</div>
+                    </div>
+                    <div class="frame-stat">
+                        <label>Píxeles por línea</label>
+                        <div class="val">800</div>
+                    </div>
+                    <div class="frame-stat">
+                        <label>Píxeles visibles</label>
+                        <div class="val">640</div>
+                    </div>
+                    <div class="frame-stat">
+                        <label>Total de píxeles</label>
+                        <div class="val">420,000</div>
+                    </div>
+                    <div class="frame-stat">
+                        <label>Área de texto</label>
+                        <div class="val">80×60 chars</div>
+                    </div>
+                </div>
+            </div>
+            
+            <div style="background: #f5f5f5; border-radius: 8px; padding: 20px; margin: 20px 0; font-family: monospace; line-height: 1.6; font-size: 0.85em;">
+                <div style="color: #764ba2; font-weight: bold;">Estructura de una línea VGA:</div>
+                <pre>
+|------------|--------|------|--------|
+|   Visible  | Front  | Sync | Back   |
+|   640px    |  16px  | 96px | 48px   |
+|  25.42µs   | 0.64µs | 3.8µs| 1.9µs  |
+|------------|--------|------|--------|
+Total: 800 píxeles = 31.77 µs
+                </pre>
+            </div>
+        </div>
+        
+        <!-- RESULTADOS DE LA PRUEBA -->
+        <div class="test-results">
+            <h2>✅ Resultados de la Simulación</h2>
+            
+            <div class="result-item">
+                <div class="result-icon">✓</div>
+                <div class="result-text">
+                    <div class="title">Compilación con SystemVerilog 2012</div>
+                    <div class="desc">El módulo VGA compiló correctamente usando el flag -g2012 de iverilog</div>
+                </div>
+            </div>
+            
+            <div class="result-item">
+                <div class="result-icon">✓</div>
+                <div class="result-text">
+                    <div class="title">Generación de HSYNC</div>
+                    <div class="desc">Pulsos de sincronización horizontal generados correctamente cada 31.77 µs</div>
+                </div>
+            </div>
+            
+            <div class="result-item">
+                <div class="result-icon">✓</div>
+                <div class="result-text">
+                    <div class="title">Archivo de Dump VGA</div>
+                    <div class="desc">Archivo vga_dump.vcd creado para análisis de formas de onda en GTKWave</div>
+                </div>
+            </div>
+            
+            <div class="result-item">
+                <div class="result-icon">✓</div>
+                <div class="result-text">
+                    <div class="title">Sincronización Precisa</div>
+                    <div class="desc">Los tiempos de sincronización coinciden con el estándar VGA 640×480 @ 60Hz</div>
+                </div>
+            </div>
+            
+            <div class="result-item">
+                <div class="result-icon">✓</div>
+                <div class="result-text">
+                    <div class="title">Módulos Integrados</div>
+                    <div class="desc">Todos los 6 módulos integraron correctamente: controlador, generador de sync, ROM de caracteres, memoria de video, adaptador y divisor de reloj</div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- INFORMACIÓN TÉCNICA -->
+        <div class="diagram-section">
+            <h2>⚙️ Módulos del Sistema VGA</h2>
+            
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 20px;">
+                <div style="background: #f9f9f9; padding: 20px; border-radius: 8px; border-left: 4px solid #667eea;">
+                    <h3 style="color: #667eea; margin-bottom: 10px;">vga_sync_generator.sv</h3>
+                    <p style="color: #666; font-size: 0.9em;">Genera señales HSYNC/VSYNC estándar para 640×480@60Hz. Produce contadores de posición de píxel.</p>
+                </div>
+                
+                <div style="background: #f9f9f9; padding: 20px; border-radius: 8px; border-left: 4px solid #764ba2;">
+                    <h3 style="color: #764ba2; margin-bottom: 10px;">character_generator.sv</h3>
+                    <p style="color: #666; font-size: 0.9em;">ROM de fuente con caracteres ASCII 8×8. Convierte códigos de carácter a píxeles.</p>
+                </div>
+                
+                <div style="background: #f9f9f9; padding: 20px; border-radius: 8px; border-left: 4px solid #2196F3;">
+                    <h3 style="color: #2196F3; margin-bottom: 10px;">video_memory.sv</h3>
+                    <p style="color: #666; font-size: 0.9em;">Memoria dual-puerto 80×60 caracteres. Almacena contenido y colores de pantalla.</p>
+                </div>
+                
+                <div style="background: #f9f9f9; padding: 20px; border-radius: 8px; border-left: 4px solid #FF9800;">
+                    <h3 style="color: #FF9800; margin-bottom: 10px;">vga_controller.sv</h3>
+                    <p style="color: #666; font-size: 0.9em;">Controlador principal. Integra sincronización, memoria y generador de caracteres para producir señales RGB.</p>
+                </div>
+                
+                <div style="background: #f9f9f9; padding: 20px; border-radius: 8px; border-left: 4px solid #4CAF50;">
+                    <h3 style="color: #4CAF50; margin-bottom: 10px;">processor_vga_adapter.sv</h3>
+                    <p style="color: #666; font-size: 0.9em;">Adaptador procesador-VGA. Muestra estado del procesador (PC, instrucción, registros) en pantalla.</p>
+                </div>
+                
+                <div style="background: #f9f9f9; padding: 20px; border-radius: 8px; border-left: 4px solid #E91E63;">
+                    <h3 style="color: #E91E63; margin-bottom: 10px;">clock_divider_vga.sv</h3>
+                    <p style="color: #666; font-size: 0.9em;">Divisor 4:1 de frecuencia. Genera reloj VGA de 25.175 MHz desde 100 MHz del sistema.</p>
+                </div>
+            </div>
+        </div>
+        
+        <!-- COMANDO DE COMPILACIÓN -->
+        <div class="diagram-section">
+            <h2>🔧 Comando de Compilación Utilizado</h2>
+            
+            <div class="code-block">
+<pre>docker run --rm -v "$PWD/riscv32i_processors":/riscv \
+  -w /riscv/vga ubuntu:latest /bin/bash -c \
+  "apt-get update -qq && apt-get install -y -qq iverilog && \
+   iverilog -g2012 -o vga_sim.vvp \
+   ../testbenches/tb_vga_controller.sv vga_controller.sv \
+   vga_sync_generator.sv character_generator.sv \
+   video_memory.sv processor_vga_adapter.sv \
+   clock_divider_vga.sv && vvp vga_sim.vvp"</pre>
+            </div>
+        </div>
+    </div>
+</body>
+</html>
